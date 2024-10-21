@@ -1,0 +1,46 @@
+# Creating a Github workflow for Continuous integration and deployment on ec2
+
+1. Create a workflow folder in .github directory
+2. Create a deploy.yml file in the directory
+3. Refer to sample yml file given below
+4. Configure secrets on your repository
+
+## Sample yaml file
+1. This yml file has the configuration for aws-test-local branch only
+
+``` bash
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - aws-test-local # Change this to the branch you want to deploy from
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: "16" # Specify your Node.js version
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v0.1.8
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd asur-next-ci-cd/asur-next  # Change this to your project directory on the EC2 instance
+            git pull origin aws-test-local  # Fetch the latest code from the specified branch
+            git reset --hard origin/aws-test-local  # Reset the working directory to the latest commit from the specified branch
+            npm install  # Install dependencies
+            npm run build  # Build the project
+            sudo pm2 delete all  # Stop all PM2 processes
+            sudo pm2 start npm --name "asur-nextjs-app" -- start # Reload all PM2 processes to pick up the new code
+            sudo systemctl restart nginx
