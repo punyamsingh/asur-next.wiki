@@ -9,3 +9,13 @@
         <!-- <img src="https://img.shields.io/github/license/punyamsingh/asur-next" alt="GitHub license" /> -->
     </p>
 </h1>
+
+<h4 align="center" markdown="1"> 
+    (Attendance System Using Recognition)
+</h4>
+
+<p align="center">
+  <a href="https://freeimage.host/" target="_blank">
+    <img src="https://iili.io/JoWfxef.png" alt="ASUR Logo" width="200" height="210"/>
+  </a>
+</p>
